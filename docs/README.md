@@ -23,12 +23,12 @@ features:
 footer: CC-BY-4.0 Licensed | Copyright © Colledge of Computer Science, Sichuan University
 ---
 
+## Install or upgrade
 
-**Important! The current documentation and tutorials are not complete. This is a project that requires a lot of manpower, and we will do our best to complete it as quickly as possible.**
-
-## One line install
-```shell
-pip install imdlbenco
+```bash
+python -m pip install --upgrade imdlbenco
 ```
 
-For further information, please see [guide](/guide/quickstart/install.md).
+[IMDLBenCo 0.1.46](https://github.com/scu-zjz/IMDLBenCo/releases/tag/v0.1.46) adds APSC-Net and HiFi-Net. Run `benco init model_zoo` to get local guides for all 13 models.
+
+[Check your installation](./guide/quickstart/install.md) · [Quick start](./get-started.md) · [Browse models](./imdl_data_model_hub/models/benco.md) · [Evaluate a checkpoint](./guide/quickstart/2_load_ckpt.md)

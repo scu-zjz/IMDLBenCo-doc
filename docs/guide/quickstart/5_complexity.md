@@ -24,7 +24,7 @@ Since it's just calculating complexity and not focusing on inference accuracy, y
 ## Usage
 This feature can be used under `benco init` and `benco init model_zoo`. The latest version will generate [`test_complexity.py`](https://github.com/scu-zjz/IMDLBenCo/blob/main/IMDLBenCo/training_scripts/test_complexity.py) in your working path. This file only needs to explicitly specify the model name, input image size, padding or resizing strategy.
 
-In particular, if some models require additional information such as input edge_mask to perform inference, you can refer to the startup script of `MVSS-Net`:
+From the root of a project created with `benco init model_zoo`, run `bash runs/test_complexity/test_complexity_mvss.sh`. This launcher sets the edge mask width for MVSS-Net and runs the command below.
 ```shell
 python ./test_complexity.py \
     --model MVSSNet \

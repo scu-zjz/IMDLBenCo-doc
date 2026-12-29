@@ -1,46 +1,24 @@
+---
+sidebar: false
+---
+
 # 快速上手
 
-This is a normal page, which contains VuePress basics.
+[安装或升级 IMDLBenCo](./guide/quickstart/install.md) 后，在空目录中运行以下命令，生成 0.1.46 的训练脚本、配置文件和模型指南。
 
-## Pages
+```bash
+benco -v
+benco init model_zoo
+```
 
-You can add markdown files in your vuepress directory, every markdown file will be converted to a page in your site.
+打开 `model_zoo/README.md` 选择模型，按指南准备数据和权重。所有脚本从当前目录运行。
 
-See [routing][] for more details.
+| 目标 | 参考教程 |
+| --- | --- |
+| 选择内置模型 | [13 个模型的指南和注册名](./imdl_data_model_hub/models/benco.md) |
+| 准备数据 | [数据集目录和 JSON 格式](./guide/quickstart/0_dataprepare.md) |
+| 训练模型 | [使用 HiFi-Net 训练脚本](./guide/quickstart/1_model_zoo.md) |
+| 评测已有权重 | [IML-ViT, APSC-Net, HiFi-Net](./guide/quickstart/2_load_ckpt.md) |
+| 导出预测结果 | [保存掩码和图像级分数](./guide/quickstart/4_save_images.md) |
 
-## Content
-
-Every markdown file [will be rendered to HTML, then converted to a Vue SFC][content].
-
-VuePress support basic markdown syntax and [some extensions][synatex-extensions], you can also [use Vue features][vue-feature] in it.
-
-## Configuration
-
-VuePress use a `.vuepress/config.js`(or .ts) file as [site configuration][config], you can use it to config your site.
-
-For [client side configuration][client-config], you can create `.vuepress/client.js`(or .ts).
-
-Meanwhile, you can also add configuration per page with [frontmatter][].
-
-## Layouts and customization
-
-Here are common configuration controlling layout of `@vuepress/theme-default`:
-
-- [navbar][]
-- [sidebar][]
-
-Check [default theme docs][default-theme] for full reference.
-
-You can [add extra style][style] with `.vuepress/styles/index.scss` file.
-
-[routing]: https://vuejs.press/guide/page.html#routing
-[content]: https://vuejs.press/guide/page.html#content
-[synatex-extensions]: https://vuejs.press/guide/markdown.html#syntax-extensions
-[vue-feature]: https://vuejs.press/guide/markdown.html#using-vue-in-markdown
-[config]: https://vuejs.press/guide/configuration.html#client-config-file
-[client-config]: https://vuejs.press/guide/configuration.html#client-config-file
-[frontmatter]: https://vuejs.press/guide/page.html#frontmatter
-[navbar]: https://vuejs.press/reference/default-theme/config.html#navbar
-[sidebar]: https://vuejs.press/reference/default-theme/config.html#sidebar
-[default-theme]: https://vuejs.press/reference/default-theme/
-[style]: https://vuejs.press/reference/default-theme/styles.html#style-file
+如果要[实现自己的模型](./guide/quickstart/3_demo.md)，请另建空目录运行 `benco init`。
