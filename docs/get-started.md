@@ -1,46 +1,24 @@
-# 快速上手
+---
+sidebar: false
+---
 
-This is a normal page, which contains VuePress basics.
+# Quick start
 
-## Pages
+After [installing IMDLBenCo](./guide/quickstart/install.md), run these commands in an empty directory to check the version and generate the scripts, configuration files and model guides used in the 0.1.46 tutorials.
 
-You can add markdown files in your vuepress directory, every markdown file will be converted to a page in your site.
+```bash
+benco -v
+benco init model_zoo
+```
 
-See [routing][] for more details.
+Open `model_zoo/README.md`, choose a model and follow its setup instructions for data and weights. Launch scripts from the project root.
 
-## Content
+| Task | Guide |
+| --- | --- |
+| Choose a built-in model | [Guides and registered names for 13 models](./imdl_data_model_hub/models/benco.md) |
+| Prepare data | [Directories and JSON formats](./guide/quickstart/0_dataprepare.md) |
+| Train a model | [Train HiFi-Net](./guide/quickstart/1_model_zoo.md) |
+| Evaluate a checkpoint | [IML-ViT, APSC-Net, HiFi-Net](./guide/quickstart/2_load_ckpt.md) |
+| Export predictions | [Save masks and image scores](./guide/quickstart/4_save_images.md) |
 
-Every markdown file [will be rendered to HTML, then converted to a Vue SFC][content].
-
-VuePress support basic markdown syntax and [some extensions][synatex-extensions], you can also [use Vue features][vue-feature] in it.
-
-## Configuration
-
-VuePress use a `.vuepress/config.js`(or .ts) file as [site configuration][config], you can use it to config your site.
-
-For [client side configuration][client-config], you can create `.vuepress/client.js`(or .ts).
-
-Meanwhile, you can also add configuration per page with [frontmatter][].
-
-## Layouts and customization
-
-Here are common configuration controlling layout of `@vuepress/theme-default`:
-
-- [navbar][]
-- [sidebar][]
-
-Check [default theme docs][default-theme] for full reference.
-
-You can [add extra style][style] with `.vuepress/styles/index.scss` file.
-
-[routing]: https://vuejs.press/guide/page.html#routing
-[content]: https://vuejs.press/guide/page.html#content
-[synatex-extensions]: https://vuejs.press/guide/markdown.html#syntax-extensions
-[vue-feature]: https://vuejs.press/guide/markdown.html#using-vue-in-markdown
-[config]: https://vuejs.press/guide/configuration.html#client-config-file
-[client-config]: https://vuejs.press/guide/configuration.html#client-config-file
-[frontmatter]: https://vuejs.press/guide/page.html#frontmatter
-[navbar]: https://vuejs.press/reference/default-theme/config.html#navbar
-[sidebar]: https://vuejs.press/reference/default-theme/config.html#sidebar
-[default-theme]: https://vuejs.press/reference/default-theme/
-[style]: https://vuejs.press/reference/default-theme/styles.html#style-file
+To [implement your own model](./guide/quickstart/3_demo.md), run `benco init` in a separate empty directory.

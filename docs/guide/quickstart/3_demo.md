@@ -33,6 +33,10 @@ After normal execution, you will see the following files generated under the cur
 ├── mymodel.py                  # The core model implementation
 ├── README-IMDLBenCo.md         # A simple readme
 ├── test_datasets.json          # Stores the test dataset path
+├── test_complexity.py
+├── test_complexity_mymodel.sh
+├── test_save_images.py
+├── test_save_image_mymodel.sh
 ├── test_mymodel.sh             # The shell script for running tests with parameters
 ├── test.py                     # The actual Python code for the test script
 ├── test_robust_mymodel.sh      # The shell script for running robustness tests with parameters
@@ -40,6 +44,8 @@ After normal execution, you will see the following files generated under the cur
 ├── train_mymodel.sh            # The shell script for running training with parameters
 └── train.py                    # The actual Python code for the training script
 ```
+
+The examples below use `<your own path>` for your data locations. Check the generated base scripts for example paths, replace them with your own and keep the quotes.
 
 ::: warning Special Attention
 If the scripts have been generated and some modifications have been made, please be very careful when calling `benco init` for the second time. IMDLBenCo will cover the files one by one after asking, and if you operate incorrectly, it may cause you to lose your existing modifications. Be careful. It is recommended to use git version control to avoid losing existing code due to this operation.
@@ -294,27 +300,22 @@ For example, I generated a `json` file like this:
 ```json
 [
   [
-    "/mnt/data0/xiaochen/workspace/IMDLBenCo_pure/guide/Tp/CM/Sp_S_CND_A_pla0016_pla0016_0196.jpg",
-    "/mnt/data0/xiaochen/workspace/IMDLBenCo_pure/guide/CASIA 1.0 groundtruth/CM/Sp_S_CND_A_pla0016_pla0016_0196_gt.png"
-  ],
-   ......
+    "<your own path>/Tp/CM/Sp_S_CND_A_pla0016_pla0016_0196.jpg",
+    "<your own path>/CASIA 1.0 groundtruth/CM/Sp_S_CND_A_pla0016_pla0016_0196_gt.png"
+  ]
 ]
 ```
 
-Subsequently, you can write the absolute path of this json file as the test set parameter in the shell, for example:
-```shell
-/mnt/data0/xiaochen/workspace/IMDLBenCo_pure/guide/CASIAv1.json
-```
+To use this list for validation, put `"CASIAv1": "<your own path>/CASIAv1.json"` in `test_datasets.json` and set `--test_data_path "./test_datasets.json"` in the training script.
 
 Note that, if you build your own dataset with real images later, you need to write the path of the `mask` for real images as the string `Negative` when building the JSON script. This way, `Benco` will treat this image as a real image with a pure black mask. For example, if you want to use the above image as a real image, the json should be organized like this:
 
 ```json
 [
   [
-    "/mnt/data0/xiaochen/workspace/IMDLBenCo_pure/guide/Tp/CM/Sp_S_CND_A_pla0016_pla0016_0196.jpg",
+    "<your own path>/Tp/CM/Sp_S_CND_A_pla0016_pla0016_0196.jpg",
     "Negative"
-  ],
-   ......
+  ]
 ]
 ```
 
@@ -326,8 +327,8 @@ Very simple, find a clean path to store the dataset and create a folder named `C
     └── Gt
 ```
 Then copy the 920 tampered images to the `Tp` path and copy the 920 masks to the `Gt` path. Subsequently, you can write the path of this folder as the test set parameter in the shell, for example:
-```shell
-/mnt/data0/xiaochen/workspace/IMDLBenCo_pure/guide/CASIAv1
+```text
+--test_data_path "<your own path>/CASIAv1"
 ```
 
 ### Adjusting the Design of Your Own Model under benco init
@@ -469,7 +470,7 @@ For example, if you want to introduce metrics such as `Pixel-AUC`, you will also
 
 - The script `train_mymodel.sh` is the shell script to start training and definitely needs to be modified.
   - Change the `--model` field to `MyConvNeXt`, the model will automatically match the corresponding model based on this string from the registered classes.
-  - Since this model's `__init__()` function has no parameters, the two redundant parameters `--MyModel_Customized_param` and `--pre_trained_weights` shown in this example can be directly deleted. The documentation for this technique is in the [Passing nn.Module Hyperparameters through Shell](1_model_zoo.md#Passing-nn-module-hyperparameters-through-shell-syntax-sugar) section.
+  - Since this model's `__init__()` function has no parameters, the two redundant parameters `--MyModel_Customized_param` and `--pre_trained_weights` shown in this example can be directly deleted. The documentation for this technique is in the [Model arguments](1_model_zoo.md#model-arguments) section.
   - Modify the `--data_path` field to the prepared training set path.
   - Modify the `--test_data_path` field to the previously prepared test set path.
   - Modify other training hyperparameters to match your device requirements, computational efficiency, etc.
@@ -489,7 +490,7 @@ torchrun  \
     --batch_size 32 \
     --test_batch_size 32 \
     --num_workers 8 \
-    --data_path /mnt/data0/public_datasets/IML/CASIA2.0 \
+    --data_path "<your own path>/CASIA2.0" \
     --epochs 200 \
     --lr 1e-4 \
     --image_size 512 \
@@ -497,7 +498,7 @@ torchrun  \
     --min_lr 5e-7 \
     --weight_decay 0.05 \
     --edge_mask_width 7 \
-    --test_data_path "/mnt/data0/public_datasets/IML/CASIA1.0" \
+    --test_data_path "<your own path>/CASIAv1" \
     --warmup_epochs 2 \
     --output_dir ${base_dir}/ \
     --log_dir ${base_dir}/ \
@@ -512,7 +513,7 @@ Here I have two graphics cards, so I set `CUDA_VISIBLE_DEVICES=0,1` and `--nproc
 
 Then, execute the following command in the working directory to start training:
 ```shell
-sh train_mymodel.sh
+bash train_mymodel.sh
 ```
 
 If there is no output, don't panic, in order to save logs, **all outputs and errors are redirected to files.**
@@ -616,12 +617,12 @@ The gap between tamper detection datasets is quite large, and generalization per
 
 ```JSON
 {
-    "Columbia": "/mnt/data0/public_datasets/IML/Columbia.json",
-    "NIST16_1024": "/mnt/data0/public_datasets/IML/NIST16_1024",
-    "NIST16_cleaned": "/mnt/data0/public_datasets/IML/NIST16_1024_cleaning",
-    "coverage": "/mnt/data0/public_datasets/IML/coverage.json",
-    "CASIAv1": "/mnt/data0/public_datasets/IML/CASIA1.0",
-    "IMD20_1024": "/mnt/data0/public_datasets/IML/IMD_20_1024"
+    "Columbia": "<your own path>/Columbia.json",
+    "NIST16_1024": "<your own path>/NIST16_1024",
+    "NIST16_cleaned": "<your own path>/NIST16_1024_cleaning",
+    "coverage": "<your own path>/coverage.json",
+    "CASIAv1": "<your own path>/CASIAv1",
+    "IMD20_1024": "<your own path>/IMD_20_1024"
 }
 ```
 
@@ -667,7 +668,7 @@ Then, remember to change `from mymodel import MyModel` at the beginning of `test
 
 At this point, running the following command can start batch testing metrics on various test sets:
 ```shell
-sh test_mymodel.sh
+bash test_mymodel.sh
 ```
 
 At this time, you can also view the test progress and results through Tensorboard. You can filter `eval_dir` in the `filter` box on the left to only view the output results of this test.
@@ -699,8 +700,8 @@ torchrun  \
 ./test_robust.py \
     --model MyConvNeXt \
     --world_size 1 \
-    --test_data_path "/mnt/data0/public_datasets/IML/CASIA1.0" \
-    --checkpoint_path "/mnt/data0/xiaochen/workspace/IMDLBenCo_pure/guide/benco/output_dir/checkpoint-92.pth" \
+    --test_data_path "<your own path>/CASIAv1" \
+    --checkpoint_path "./output_dir/checkpoint-92.pth" \
     --test_batch_size 32 \
     --image_size 512 \
     --if_resizing \

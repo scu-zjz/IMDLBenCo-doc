@@ -1,63 +1,42 @@
 # Installation
 
-**Please note that, unlike most code provided in papers, the Benco repository is not intended to be used via methods like `git clone`, as the code involves numerous components required for engineering development. The expected method of usage is through `pip install`, treating it as a Python library.**
+## For Regular Users
 
-## For Regular Users  
-If you only wish to use IMDL-BenCo to reproduce the paper and build your own model, the installation process is very simple. Currently, IMDL-BenCo is managed via PyPI, and you can complete the installation by running the following command:
+Use a dedicated Python environment to install or upgrade IMDLBenCo from [PyPI](https://pypi.org/project/imdlbenco/).
 
-```shell
-pip install imdlbenco
-```
-You can run the following command to check If the python package of IMDLBenCo is installed properly and check for the latest version. (This repository is under rapid development and will release new version offten.)
-::: tabs  
-@tab Abbreviated Command  
-```shell  
-benco -v  
-```  
-@tab Full Command  
-```shell  
-benco --version  
-```  
-:::
-If you have installed latest version, you will see the following content:
-```
-IMDLBenCo codebase version: 0.1.21
-        Checking for updates...
-        Local version:  0.1.21
-        PyPI newest version:  0.1.21
-You are using the latest version: 0.1.21.
-```
-Just like other command line interface, you can run `benco -h` to check for help and guidance.
-
-
-## For Developers Contributing to the Official Repository  
-If you are trying to develop new features for the **IMDL-BenCo Python Library** and contribute to the official repository, follow the instructions in this section. It is recommended to first uninstall any previously installed versions of IMDL-BenCo in your environment. Then, clone your forked repository of IMDL-BenCo, switch to the `dev` branch to get the latest "development version," and use the special command `pip install -e .` to complete the local installation. This will ensure that the current Python environment always executes the IMDL-BenCo library based on the scripts in this directory and automatically updates the corresponding behavior when files are updated, which is highly convenient for debugging and development. 
-
-```shell
-# Uninstall any existing IMDL-BenCo library
-pip uninstall imdlbenco
-
-# Clone your forked IMDL-BenCo repository from GitHub
-git clone https://github.com/your_name/IMDL-BenCo.git
-
-# Enter the project directory
-cd IMDL-BenCo
-
-# Perform a local development installation using `pip install -e .`
-pip install -e .
-
-# Verify the installation
-pip show imdlbenco
+```bash
+python -m pip install --upgrade imdlbenco
+benco -v
 ```
 
-If the installation is successful, after executing `pip list`, you should see something like this:
+Both `benco -v` and `benco --version` print the installed version before checking PyPI. For [0.1.46](https://github.com/scu-zjz/IMDLBenCo/releases/tag/v0.1.46), the first line reads
 
-```
-Package                 Version            Editable project location
------------------------ ------------------ ------------------------------------------------------
-...
-IMDLBenCo               0.1.10             /mnt/data0/xiaochen/workspace/IMDLBenCo_pure/IMDLBenCo
-...
+```text
+IMDLBenCo codebase version: 0.1.46
 ```
 
-The presence of a corresponding path in the `Editable project location` column indicates that any modifications to the Python scripts in this path will take effect directly in the Python environment without the need for reinstallation. This is very convenient for debugging.
+To use the exact release in these examples, run `python -m pip install imdlbenco==0.1.46`. Run `benco -h` for help.
+
+## Choose a working directory
+
+Run one of these commands in an empty directory.
+
+- `benco init model_zoo` creates [training and evaluation scripts](./1_model_zoo.md), configuration files and local guides for the built-in models.
+- `benco init` is shorthand for `benco init base` and generates a [custom model template](./3_demo.md).
+
+Upgrading the package leaves existing scripts in place. To update a project, initialize a fresh directory and compare the files before copying changes into your customized scripts.
+
+## For Developers Contributing to the Official Repository
+
+To change the framework itself, clone the [repository](https://github.com/scu-zjz/IMDLBenCo) or your fork and install it in editable mode.
+
+```bash
+git clone https://github.com/scu-zjz/IMDLBenCo.git
+cd IMDLBenCo
+python -m pip install -e .
+python -m pip show imdlbenco
+```
+
+Check that `Editable project location` points to your clone.
+
+<CommentService/>

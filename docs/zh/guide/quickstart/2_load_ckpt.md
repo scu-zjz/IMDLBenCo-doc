@@ -1,55 +1,59 @@
 # 案例二：使用Model Zoo配合checkpoint快速测试
 
-我们认为学习最快的方式就是“Learn by Doing”（边做边学），所以通过几个案例来帮助使用者快速上手。
-
-总的来说IMDL-BenCo通过类似`git`、`conda`这样的命令行调用方式帮助你快速完成图像篡改检测科研项目的开发。如果你学过vue等前端技术，那按照vue-cli来理解IMDLBenCo的设计范式会非常轻松。
-
-无论如何，请先参考[安装](./install.md)完成IMDL-BenCo的安装。
-
-:::tip 本章动机
-本章提供了按照[IMDL-BenCo论文](https://proceedings.neurips.cc/paper_files/paper/2024/hash/f280a398c243b5fdaa09f57ece880fc9-Abstract-Datasets_and_Benchmarks_Track.html)中大部分实验中用到的checkpoint，可以根据本案例完成推理和指标测试，无需训练。
-:::
+先[安装 IMDLBenCo](./install.md)，在空目录运行 `benco init model_zoo`。已初始化的项目可以直接使用。以下命令都在项目根目录执行。
 
 ## Checkpoint 链接
-我们在百度网盘公开了一些我们论文中report的指标所使用的模型权重以供参考。根据模型名称以及训练时使用的数据集命名，在百度网盘的下载链接如下：
 
-- 百度网盘：imdlbenco_ckpt
-  - 链接: [https://pan.baidu.com/s/1DtkOwLCTunvI3d_GAAj2Dg?pwd=bchm](https://pan.baidu.com/s/1DtkOwLCTunvI3d_GAAj2Dg?pwd=bchm) 、
-  - 提取码: bchm
-- Google Drive: IMDLBenCo_ckpt
-  - Link:[https://drive.google.com/drive/folders/1DCqc016-N4YvoMKKA87bFtrCdPVIDxAp?usp=sharing](https://drive.google.com/drive/folders/1DCqc016-N4YvoMKKA87bFtrCdPVIDxAp?usp=sharing)
+[IMDL-BenCo 论文](https://proceedings.neurips.cc/paper_files/paper/2024/hash/f280a398c243b5fdaa09f57ece880fc9-Abstract-Datasets_and_Benchmarks_Track.html) 中部分实验使用的权重可以从[百度网盘](https://pan.baidu.com/s/1DtkOwLCTunvI3d_GAAj2Dg?pwd=bchm)（提取码 `bchm`）或 [Google Drive](https://drive.google.com/drive/folders/1DCqc016-N4YvoMKKA87bFtrCdPVIDxAp?usp=sharing) 下载。其他模型请查看 `model_zoo/README.md` 或[模型列表](../../imdl_data_model_hub/models/benco.md)。
 
 ## 需要注意的格式问题
-因为`train.py`得到的checkpoint-xx.pth需要同时保存模型权重，优化器参数，以及scaler参数，所以当使用`torch.load("checkpoint-xx.pth")`后可以看到它按照字典形式组织，包括了model，optimizer等等很多参数，会导致整个checkpoint是三倍于单纯的模型权重的大小。其形式大致如下：
 
-```
-{
-    "model": <state_dict of model>,
-    "optimizer": <state_dict of model>,
-    ......
-}
-```
+`test.py` 从 `--checkpoint_path` 指定的**目录**中读取所有 `.pth` 文件，按文件名解析轮次。每个模型和配置使用独立目录，里面只放 `checkpoint-<epoch>.pth` 格式的文件，例如 `checkpoint-0.pth`。
 
-为了节省网盘空间，所以本工作release的checkpoint只保留了“model"字段，丢弃了其余字段进行上传。但不影响正常复现和Evaluation。如下所示。
-```python
-ckpt_name = "iml_vit_casiav2.pth"
-path_ckpt = "/mnt/data0/public_datasets/IML/IMDLBenCo_ckpt"
+测试时从权重字典的 `model` 字段加载参数。论文发布的精简权重可以直接用于评测，但缺少恢复训练所需的优化器等状态。第三方权重可能还需转换格式，改名只会改变文件名。请仅加载可信来源的权重。
 
-import torch
-import os
-full_path = os.path.join(path_ckpt, ckpt_name)
-obj = torch.load(full_path)
-print(obj.keys())
+`test_robust.py` 和 [`test_save_images.py`](./4_save_images.md) 的 `--checkpoint_path` 接收**单个文件**，例如 `./checkpoints/iml_vit/checkpoint-0.pth`。
 
-# 结果为：
-# dict_keys(['model'])
-```
 ## 如何使用下载的checkpoint完成推理
-1. 我们建议首先通过`benco init model_zoo`在一个路径下，比如`/mnt/data0/xiaochen/workspace/test_benco/imlvit_inference`，生成model_zoo的所有代码文件。（如果不清楚请参考上一章）
-2. 而后，下载对应的checkpoint后，模仿`train.py`输出checkpoint的格式将其拷贝并修改文件名到一个路径下。比如你可以将`iml_vit_casiav2.pth`修改为`checkpoint-0.pth`，然后将其放在一个空文件夹`/mnt/data0/xiaochen/workspace/test_benco/imlvit_inference/ckpts/`下。
-3. 这样，你修改对应的`demo_test_iml_vit.sh`中的`--checkpoint_path`字段为这个文件夹路径即可。只要配置好相应的数据集路径，即可通过执行如下指令自动执行推理过程并观察结果。
-```shell
-sh ./runs/demo_test_iml_vit.sh
+
+1. 以 IML-ViT 为例，将下载的 `iml_vit_casiav2.pth` 复制为 `./checkpoints/iml_vit/checkpoint-0.pth`。这里的 `0` 仅用于标识这个文件。
+2. 编辑 [`test_datasets.json`](./0_dataprepare.md)，只保留准备好的数据集，并将 `<your own path>` 替换为实际路径。
+3. 在 `runs/demo_test_iml_vit.sh` 中将 `--checkpoint_path` 设为 `"./checkpoints/iml_vit"`。保留 `--model IML_ViT` 和 `--test_data_json "./test_datasets.json"`。确保输入尺寸及填充或缩放方式与训练时一致。
+
+```bash
+bash runs/demo_test_iml_vit.sh
+```
+
+查看 `./eval_dir/logs.log` 中的结果和 `./eval_dir/error.log` 中的报错。下面两个模型复用同一份测试集映射。
+
+## APSC-Net
+
+按 [APSC-Net 指南](https://github.com/scu-zjz/IMDLBenCo/blob/v0.1.46/IMDLBenCo/model_zoo/apsc_net/README.md) 下载并核验官方权重。将 `APSC-Net.pth` 放在项目根目录后，运行转换工具。
+
+```bash
+python -m IMDLBenCo.model_zoo.apsc_net.convert_checkpoint \
+  --input ./APSC-Net.pth \
+  --output-dir ./checkpoints/apsc_net/imdlbenco
+```
+
+转换工具默认生成 `checkpoint-0.pth`。在 `runs/demo_test_apsc_net.sh` 中设置 `--checkpoint_path "./checkpoints/apsc_net/imdlbenco"`，保留 `--model APSCNet` 和 512 × 512 缩放。
+
+```bash
+bash runs/demo_test_apsc_net.sh
+```
+
+## HiFi-Net
+
+[HiFi-Net 指南](https://github.com/scu-zjz/IMDLBenCo/blob/v0.1.46/IMDLBenCo/model_zoo/hifi_net/README.md) 列出了 Protocol-MVSS 和 Protocol-CAT 的结果、权重、校验值和训练日志。选择一个协议和频域分支配置，将对应的第 199 轮权重单独保存为 `./checkpoints/hifi_net/checkpoint-199.pth`。
+
+在 `runs/demo_test_hifi_net.sh` 中检查以下设置。
+
+- `--hrnet_pretrain_path` 指向 HRNet 初始化文件 `hrnet_w18_small_v2.pth`。`--checkpoint_path "./checkpoints/hifi_net"` 指向训练好的定位模型所在目录。
+- 保留 `--model HiFi_Net`、`--image_size 256` 和 `--if_resizing`。仅当权重对应的频域分支为 `on` 时，加入 `--freq_stem True`。
+- 默认使用 7 张 GPU。单卡测试时设置 `CUDA_VISIBLE_DEVICES=0` 和 `--nproc_per_node=1`。
+
+```bash
+bash runs/demo_test_hifi_net.sh
 ```
 
 <CommentService/>

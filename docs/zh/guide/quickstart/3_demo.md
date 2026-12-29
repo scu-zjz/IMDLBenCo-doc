@@ -33,6 +33,10 @@ benco init
 ├── mymodel.py                  # 核心的模型实现
 ├── README-IMDLBenCo.md         # 一个简单的readme
 ├── test_datasets.json          # 存放测试用的数据集路径
+├── test_complexity.py
+├── test_complexity_mymodel.sh
+├── test_save_images.py
+├── test_save_image_mymodel.sh
 ├── test_mymodel.sh             # 传参运行测试的shell脚本
 ├── test.py                     # 测试脚本的实际Python代码
 ├── test_robust_mymodel.sh      # 传参运行鲁棒性测试的shell脚本
@@ -40,6 +44,8 @@ benco init
 ├── train_mymodel.sh            # 传参运行的训练shell脚本
 └── train.py                    # 训练脚本的实际Python代码
 ```
+
+下面的路径用 `<your own path>` 表示自己的数据目录。请检查生成的基础脚本，按实际情况替换其中的示例路径，并保留引号。
 
 ::: warning 特别注意
 如果已经生成过脚本，并且做出一定修改后，请一定**小心二次调用**`benco init`，IMDLBenCo会在询问后逐一覆盖文件，如果误操作可能导致丢失你已有的修改，务必小心。推荐使用git版本管理来避免该操作导致丢失已有代码。
@@ -294,27 +300,22 @@ if __name__ == "__main__":
 ```json
 [
   [
-    "/mnt/data0/xiaochen/workspace/IMDLBenCo_pure/guide/Tp/CM/Sp_S_CND_A_pla0016_pla0016_0196.jpg",
-    "/mnt/data0/xiaochen/workspace/IMDLBenCo_pure/guide/CASIA 1.0 groundtruth/CM/Sp_S_CND_A_pla0016_pla0016_0196_gt.png"
-  ],
-   ......
+    "<your own path>/Tp/CM/Sp_S_CND_A_pla0016_pla0016_0196.jpg",
+    "<your own path>/CASIA 1.0 groundtruth/CM/Sp_S_CND_A_pla0016_pla0016_0196_gt.png"
+  ]
 ]
 ```
 
-后续通过将这个json文件的绝对路径作为测试集参数写入shell即可，比如：
-```shell
-/mnt/data0/xiaochen/workspace/IMDLBenCo_pure/guide/CASIAv1.json
-```
+若用该样本列表做训练时的验证集，在 `test_datasets.json` 中填写 `"CASIAv1": "<your own path>/CASIAv1.json"`，并在训练脚本中设置 `--test_data_path "./test_datasets.json"`。
 
 特别的，如果你后续自己构建的数据集有真图，则自行写脚本构建JSON的时候，需要向真图的`mask`的路径写入`Negative`这个字符串。这样`Benco`会将这张图看做真图，对应纯黑的mask。比如加入上面这张图想看做真图使用的话，json应该这样组织：
 
 ```json
 [
   [
-    "/mnt/data0/xiaochen/workspace/IMDLBenCo_pure/guide/Tp/CM/Sp_S_CND_A_pla0016_pla0016_0196.jpg",
+    "<your own path>/Tp/CM/Sp_S_CND_A_pla0016_pla0016_0196.jpg",
     "Negative"
-  ],
-   ......
+  ]
 ]
 ```
 
@@ -326,8 +327,8 @@ if __name__ == "__main__":
     └── Gt
 ```
 然后将920张篡改图像拷贝到`Tp`路径下，将920张mask拷贝到`Gt`路径下即可。后续通过将这个文件夹的路径作为测试集参数写入shell即可，比如：
-```shell
-/mnt/data0/xiaochen/workspace/IMDLBenCo_pure/guide/CASIAv1
+```text
+--test_data_path "<your own path>/CASIAv1"
 ```
 
 ### 在benco init下调整设计自己的模型。
@@ -469,7 +470,7 @@ if __name__ == "__main__":
 
 - `train_mymodel.sh`这个脚本是启动训练的shell脚本，肯定需要修改。
   - `--model`字段改为`MyConvNeXt`，模型会自动根据该字符串，从已经注册过的类匹配到对应模型。
-  - 因为这个模型的`__init__()`函数没有形参，所以这里作为样例展示的两个多余的参数`--MyModel_Customized_param`和`--pre_trained_weights`这两行直接删去即可。这个技术的文档在[通过shell传入nn.module的超参数](1_model_zoo.md#通过shell传入nn-module的超参数-语法糖)章节。
+  - 因为这个模型的`__init__()`函数没有形参，所以这里作为样例展示的两个多余的参数`--MyModel_Customized_param`和`--pre_trained_weights`这两行直接删去即可。这个技术的文档在[通过shell传入nn.module的超参数](1_model_zoo.md#传入模型参数)章节。
   - 修改`--data_path`字段为准备好的训练集路径。
   - 修改`--test_data_path`字段为之前准备好的测试集路径
   - 修改其他的训练超参数以匹配你的设备需求，运算效率等等。
@@ -489,7 +490,7 @@ torchrun  \
     --batch_size 32 \
     --test_batch_size 32 \
     --num_workers 8 \
-    --data_path /mnt/data0/public_datasets/IML/CASIA2.0 \
+    --data_path "<your own path>/CASIA2.0" \
     --epochs 200 \
     --lr 1e-4 \
     --image_size 512 \
@@ -497,7 +498,7 @@ torchrun  \
     --min_lr 5e-7 \
     --weight_decay 0.05 \
     --edge_mask_width 7 \
-    --test_data_path "/mnt/data0/public_datasets/IML/CASIA1.0" \
+    --test_data_path "<your own path>/CASIAv1" \
     --warmup_epochs 2 \
     --output_dir ${base_dir}/ \
     --log_dir ${base_dir}/ \
@@ -512,7 +513,7 @@ torchrun  \
 
 然后在该工作目录下执行如下指令即可开始训练：
 ```shell
-sh train_mymodel.sh
+bash train_mymodel.sh
 ```
 
 发现没有输出，不要慌张，为了保存日志，**所有的输出和报错均被重定向到了文件。**
@@ -618,12 +619,12 @@ http://localhost:6006/
 
 ```JSON
 {
-    "Columbia": "/mnt/data0/public_datasets/IML/Columbia.json",
-    "NIST16_1024": "/mnt/data0/public_datasets/IML/NIST16_1024",
-    "NIST16_cleaned": "/mnt/data0/public_datasets/IML/NIST16_1024_cleaning",
-    "coverage": "/mnt/data0/public_datasets/IML/coverage.json",
-    "CASIAv1": "/mnt/data0/public_datasets/IML/CASIA1.0",
-    "IMD20_1024": "/mnt/data0/public_datasets/IML/IMD_20_1024"
+    "Columbia": "<your own path>/Columbia.json",
+    "NIST16_1024": "<your own path>/NIST16_1024",
+    "NIST16_cleaned": "<your own path>/NIST16_1024_cleaning",
+    "coverage": "<your own path>/coverage.json",
+    "CASIAv1": "<your own path>/CASIAv1",
+    "IMD20_1024": "<your own path>/IMD_20_1024"
 }
 ```
 
@@ -671,7 +672,7 @@ torchrun  \
 
 此时，运行如下指令即可开始批量在各种测试集上测试指标：
 ```shell
-sh test_mymodel.sh
+bash test_mymodel.sh
 ```
 
 此时也可以通过Tensorboard来查看测试进度和结果。可以在左侧的`filter`框过滤`eval_dir`来仅查看此次测试的输出结果。
@@ -703,8 +704,8 @@ torchrun  \
 ./test_robust.py \
     --model MyConvNeXt \
     --world_size 1 \
-    --test_data_path "/mnt/data0/public_datasets/IML/CASIA1.0" \
-    --checkpoint_path "/mnt/data0/xiaochen/workspace/IMDLBenCo_pure/guide/benco/output_dir/checkpoint-92.pth" \
+    --test_data_path "<your own path>/CASIAv1" \
+    --checkpoint_path "./output_dir/checkpoint-92.pth" \
     --test_batch_size 32 \
     --image_size 512 \
     --if_resizing \

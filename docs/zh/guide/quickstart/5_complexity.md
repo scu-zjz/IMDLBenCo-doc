@@ -25,7 +25,7 @@
 ## 使用
 该功能可以在`benco init`和`benco init model_zoo`下使用，最新版本会在你的工作路径下生成[`test_complexity.py`](https://github.com/scu-zjz/IMDLBenCo/blob/main/IMDLBenCo/training_scripts/test_complexity.py)，该文件只需要显式指明模型名称，输入图像尺寸，padding还是resizing策略即可。
 
-特别的，如果有的模型需要输入edge_mask等等额外信息才能推理的话，可以参考`MVSS-Net`的启动脚本：
+在 `benco init model_zoo` 生成的项目根目录运行 `bash runs/test_complexity/test_complexity_mvss.sh`。该脚本给 MVSS-Net 传入边缘掩码宽度，等价于以下命令。
 ```shell
 python ./test_complexity.py \
     --model MVSSNet \

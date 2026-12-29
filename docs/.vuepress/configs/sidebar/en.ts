@@ -70,32 +70,18 @@ export const sidebarEn: SidebarConfig = {
     '/model/': [
         {
             text: 'Model Zoo',
-            collapsible: true,
             children: [
                 '/model/model_zoo/intro&content.md',
-                '/model/model_zoo/mvss.md',
-                '/model/model_zoo/trufor.md',
-                '/model/model_zoo/iml_vit.md'
+                '/imdl_data_model_hub/models/benco.md',
             ],
         },
         {
-            text: 'Bundler Tools',
+            text: 'Quick Start',
             children: [
-                '/reference/bundler/vite.md',
-                '/reference/bundler/webpack.md',
-            ],
-        },
-        {
-            text: 'Ecosystem',
-            children: [
-                {
-                    text: 'Default Theme',
-                    link: 'https://ecosystem.vuejs.press/themes/default/',
-                },
-                {
-                    text: 'Plugins',
-                    link: 'https://ecosystem.vuejs.press/plugins/',
-                },
+                '/guide/quickstart/install.md',
+                '/guide/quickstart/0_dataprepare.md',
+                '/guide/quickstart/1_model_zoo.md',
+                '/guide/quickstart/2_load_ckpt.md',
             ],
         },
     ],

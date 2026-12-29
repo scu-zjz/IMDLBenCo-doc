@@ -22,11 +22,13 @@ features:
 
 footer: CC-BY-4.0 协议 | 版权所有 © 四川大学计算机学院
 ---
-**重要！目前的文档和教程并不完善，这是个需要很多劳动力的任务，我们会尽最大可能快速完成。**
 
-## 一行代码，轻松安装
-```shell
-pip install imdlbenco
+## 安装或升级
+
+```bash
+python -m pip install --upgrade imdlbenco
 ```
 
-获取更多详情，请查阅[指南](/guide/quickstart/install.md).
+[IMDLBenCo 0.1.46](https://github.com/scu-zjz/IMDLBenCo/releases/tag/v0.1.46) 新增 APSC-Net 和 HiFi-Net。运行 `benco init model_zoo` 即可在本地查看 13 个模型的使用指南。
+
+[安装与版本检查](./guide/quickstart/install.md) · [快速上手](./get-started.md) · [浏览模型](./imdl_data_model_hub/models/benco.md) · [使用已有权重测试](./guide/quickstart/2_load_ckpt.md)

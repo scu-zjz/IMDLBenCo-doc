@@ -1,64 +1,42 @@
 # 安装
 
-**请注意，与大多数Paper提供的代码不同，Benco的仓库本身并不期望通过git clone等方式完成使用，因为实际代码中涉及到大量的工程开发所需的组件。期望的使用方法是直接通过pip install并将其当做Python库使用**
-
 ## 对于普通用户
-如果你只希望用IMDL-BenCo复现论文，并构建自己的模型，则IMDL-BenCo的安装方式非常简单，目前通过PyPI进行了包管理，直接通过如下指令即可完成
-```shell
-pip install imdlbenco
-```
-如果安装成功，在命令行中运行如下指令可以验证是否安装成功，并且自动检查是否有新版本。（本仓库处于迭代开发中，最好经常检查版本更新）
 
+建议在独立的 Python 环境中通过 [PyPI](https://pypi.org/project/imdlbenco/) 安装或升级。
 
-::: tabs
-@tab 简写命令
-```shell
-benco -v 
-```
-@tab 完整命令
-```shell
-benco --version
-```
-:::
-
-
-如果正常安装了最新版本，应该可以看到如下内容：
-```
-IMDLBenCo codebase version: 0.1.21
-        Checking for updates...
-        Local version:  0.1.21
-        PyPI newest version:  0.1.21
-You are using the latest version: 0.1.21.
+```bash
+python -m pip install --upgrade imdlbenco
+benco -v
 ```
 
-像其他的命令行工具一样，运行`benco -h`可以查看帮助引导等内容。
+`benco -v` 和 `benco --version` 都会先显示本地版本，再联网检查 PyPI。以 [0.1.46](https://github.com/scu-zjz/IMDLBenCo/releases/tag/v0.1.46) 为例，第一行应为
+
+```text
+IMDLBenCo codebase version: 0.1.46
+```
+
+要复现本教程的环境，可以用 `python -m pip install imdlbenco==0.1.46` 指定版本。运行 `benco -h` 可查看命令帮助。
+
+## 选择工作目录
+
+在空目录中执行以下命令之一。
+
+- `benco init model_zoo` 生成[内置模型的训练和测试脚本](./1_model_zoo.md)、配置和本地模型指南。
+- `benco init` 等同于 `benco init base`，生成[自定义模型模板](./3_demo.md)。
+
+升级安装包不会改写已生成的脚本。已有项目可以先在新目录中初始化，再对比并合入所需的改动，以保留本地路径和自定义代码。
 
 ## 对于想为官方仓库贡献的开发者
-如果你试图为IMDL-BenCo的**Python Library**在开发新功能并贡献到官方仓库，则需要按照本段完成。推荐你先在环境中卸载所有已经安装的IMDL-BenCo，然后克隆您fork过的IMDL-BenCo的仓库后，切换到dev分支获得最新的“开发版本”后，并使用特殊的`pip install -e . `指令完成本地安装，这会使得当前Python环境始终根据本路径下的包所含的脚本执行IMDL-BenCo库，并在更新文件时自动更新相应执行行为，非常便于调试开发。
 
-```shell
-# 卸载已有的 IMDL-BenCo 库
-pip uninstall imdlbenco
+如需改动框架源码，请克隆[主仓库](https://github.com/scu-zjz/IMDLBenCo) 或自己的 fork，然后以可编辑模式安装。
 
-# 克隆 GitHub 上的 IMDL-BenCo 的fork过的仓库
-git clone https://github.com/your_name/IMDL-BenCo.git
-
-# 进入项目目录
-cd IMDL-BenCo
-
-# 使用 `pip install -e .` 进行本地开发安装
-pip install -e .
-
-# 验证安装
-pip show imdlbenco
+```bash
+git clone https://github.com/scu-zjz/IMDLBenCo.git
+cd IMDLBenCo
+python -m pip install -e .
+python -m pip show imdlbenco
 ```
 
-如果安装正常，执行`pip list`后应当看到
-```
-Package                 Version            Editable project location
------------------------ ------------------ ------------------------------------------------------
-...
-IMDLBenCo               0.1.10             /mnt/data0/xiaochen/workspace/IMDLBenCo_pure/IMDLBenCo
-...
-```
-`Editable Project Location` 这一栏有对应的路径，即代表所有对于该路径下的python脚本修改可以直接生效于该Python环境内部，无需重新安装，非常便于调试。
+检查 `Editable project location` 是否指向刚克隆的目录。
+
+<CommentService/>

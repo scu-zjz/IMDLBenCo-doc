@@ -1,55 +1,61 @@
 # Case Two: Using Model Zoo with Checkpoint for Quick Testing
 
-We believe that the fastest way to learn is "Learn by Doing," so we provide several cases to help users get started quickly.
+[Install IMDLBenCo](./install.md) and run `benco init model_zoo` in an empty directory, or use an existing project. Run the following commands from the project root.
 
-Overall, IMDL-BenCo helps you quickly complete the development of image tampering detection research projects through command-line calls similar to `git` and `conda`. If you have learned front-end technologies like vue, understanding the design pattern of IMDLBenCo according to vue-cli will be very easy.
-
-Regardless, please refer to [Installation](./install.md) to complete the installation of IMDL-BenCo first.
-
-:::tip Motivation of This Chapter
-This chapter provides checkpoints used in most of the experiments in the [IMDL-BenCo paper](https://proceedings.neurips.cc/paper_files/paper/2024/hash/f280a398c243b5fdaa09f57ece880fc9-Abstract-Datasets_and_Benchmarks_Track.html), allowing you to complete reasoning and metric testing according to this case without training.
-:::
+<span id="quick-testing-using-model-zoo-with-checkpoint"></span>
 
 ## Checkpoint Links
-We have made some model weights used in our reported metrics in the paper publicly available on Baidu Netdisk for reference. According to the model name and the dataset used during training, the download link on Baidu Netdisk is as follows:
 
-- Baidu Netdisk: imdlbenco_ckpt
-  - Link: [https://pan.baidu.com/s/1DtkOwLCTunvI3d_GAAj2Dg?pwd=bchm](https://pan.baidu.com/s/1DtkOwLCTunvI3d_GAAj2Dg?pwd=bchm) ,
-  - Extraction Code: bchm
-- Google Drive: IMDLBenCo_ckpt
-  - Link:[https://drive.google.com/drive/folders/1DCqc016-N4YvoMKKA87bFtrCdPVIDxAp?usp=sharing](https://drive.google.com/drive/folders/1DCqc016-N4YvoMKKA87bFtrCdPVIDxAp?usp=sharing)
+Checkpoints for experiments in the [IMDL-BenCo paper](https://proceedings.neurips.cc/paper_files/paper/2024/hash/f280a398c243b5fdaa09f57ece880fc9-Abstract-Datasets_and_Benchmarks_Track.html) are available on [Baidu Netdisk](https://pan.baidu.com/s/1DtkOwLCTunvI3d_GAAj2Dg?pwd=bchm) (code `bchm`) and [Google Drive](https://drive.google.com/drive/folders/1DCqc016-N4YvoMKKA87bFtrCdPVIDxAp?usp=sharing). For other models, check `model_zoo/README.md` or the [model list](../../imdl_data_model_hub/models/benco.md).
 
 ## Format Issues to Note
-Since the checkpoint-xx.pth obtained from `train.py` needs to save model weights, optimizer parameters, and scaler parameters at the same time, when using `torch.load("checkpoint-xx.pth")`, you can see that it is organized in the form of a dictionary, including model, optimizer, and many other parameters, which makes the entire checkpoint three times the size of the pure model weights. The form is roughly as follows:
 
-```
-{
-    "model": <state_dict of model>,
-    "optimizer": <state_dict of optimizer>,
-    ......
-}
-```
+`test.py` reads every `.pth` file in the **directory** supplied to `--checkpoint_path` and parses the epoch from each filename. Use a separate directory per model and configuration. Keep only files named `checkpoint-<epoch>.pth` there, such as `checkpoint-0.pth`.
 
-To save space on the netdisk, the checkpoint released in this work only retains the "model" field and discards the rest of the fields for upload. However, it does not affect normal reproduction and Evaluation. As shown below.
-```python
-ckpt_name = "iml_vit_casiav2.pth"
-path_ckpt = "/mnt/data0/public_datasets/IML/IMDLBenCo_ckpt"
+Evaluation reads the `model` key. The compact paper checkpoints support evaluation but omit optimizer state needed to resume training. Third-party weights may require conversion even after renaming. Load checkpoints only from trusted sources.
 
-import torch
-import os
-full_path = os.path.join(path_ckpt, ckpt_name)
-obj = torch.load(full_path)
-print(obj.keys())
+For `test_robust.py` and [`test_save_images.py`](./4_save_images.md), pass a **single file** to `--checkpoint_path`, such as `./checkpoints/iml_vit/checkpoint-0.pth`.
 
-# Result is:
-# dict_keys(['model'])
-```
 ## How to Use the Downloaded Checkpoint for Inference
-1. We recommend first using `benco init model_zoo` to generate all the code files of model_zoo in a path, for example, `/mnt/data0/xiaochen/workspace/test_benco/imlvit_inference`. (If you are not clear, please refer to the previous chapter)
-2. After downloading the corresponding checkpoint, copy and modify the file name to a path in the format output by `train.py`. For example, you can change `iml_vit_casiav2.pth` to `checkpoint-0.pth`, and then place it in an empty folder `/mnt/data0/xiaochen/workspace/test_benco/imlvit_inference/ckpts/`.
-3. In this way, you can modify the `--checkpoint_path` field in the corresponding `demo_test_iml_vit.sh` to this folder path. As long as the corresponding dataset path is configured, you can automatically execute the inference process and observe the results by executing the following command.
-```shell
-sh ./runs/demo_test_iml_vit.sh
+
+1. For IML-ViT, copy the downloaded `iml_vit_casiav2.pth` to `./checkpoints/iml_vit/checkpoint-0.pth`. Here `0` simply identifies this file.
+2. Edit [`test_datasets.json`](./0_dataprepare.md). Keep only the datasets you have prepared and replace `<your own path>` with their actual paths.
+3. In `runs/demo_test_iml_vit.sh`, set `--checkpoint_path` to `"./checkpoints/iml_vit"`. Keep `--model IML_ViT` and `--test_data_json "./test_datasets.json"`. Match the image size and padding or resizing policy used for training.
+
+```bash
+bash runs/demo_test_iml_vit.sh
+```
+
+Check `./eval_dir/logs.log` for results and `./eval_dir/error.log` for errors. The following demos use the same test dataset map.
+
+## APSC-Net
+
+Download and verify the official weights using the [APSC-Net guide](https://github.com/scu-zjz/IMDLBenCo/blob/v0.1.46/IMDLBenCo/model_zoo/apsc_net/README.md). Place `APSC-Net.pth` in the project root and run the converter.
+
+```bash
+python -m IMDLBenCo.model_zoo.apsc_net.convert_checkpoint \
+  --input ./APSC-Net.pth \
+  --output-dir ./checkpoints/apsc_net/imdlbenco
+```
+
+The converter writes `checkpoint-0.pth` by default. Set `--checkpoint_path "./checkpoints/apsc_net/imdlbenco"` in `runs/demo_test_apsc_net.sh`. Keep `--model APSCNet` and the 512 × 512 resize policy.
+
+```bash
+bash runs/demo_test_apsc_net.sh
+```
+
+## HiFi-Net
+
+The [HiFi-Net guide](https://github.com/scu-zjz/IMDLBenCo/blob/v0.1.46/IMDLBenCo/model_zoo/hifi_net/README.md) lists results, checkpoints, hashes and training logs for Protocol-MVSS and Protocol-CAT. Choose one protocol and frequency-stem setting. Save its epoch 199 checkpoint as `./checkpoints/hifi_net/checkpoint-199.pth` in a dedicated directory.
+
+Check the following settings in `runs/demo_test_hifi_net.sh`.
+
+- Set `--hrnet_pretrain_path` to the HRNet initialization file `hrnet_w18_small_v2.pth`. Set `--checkpoint_path "./checkpoints/hifi_net"` to the directory containing the trained localization checkpoint.
+- Keep `--model HiFi_Net`, `--image_size 256` and `--if_resizing`. Add `--freq_stem True` only for a checkpoint marked `on`.
+- The demo uses seven GPUs by default. For a single GPU, set `CUDA_VISIBLE_DEVICES=0` and `--nproc_per_node=1`.
+
+```bash
+bash runs/demo_test_hifi_net.sh
 ```
 
 <CommentService/>

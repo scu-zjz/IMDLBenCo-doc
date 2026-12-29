@@ -70,33 +70,19 @@ export const sidebarZh: SidebarConfig = {
     ],
     '/zh/model/': [
         {
-            text: 'Model zoo',
-            collapsible: true,
+            text: 'Model Zoo',
             children: [
                 '/zh/model/model_zoo/intro&content.md',
-                '/zh/model/model_zoo/mvss.md',
-                '/zh/model/model_zoo/trufor.md',
-                '/zh/model/model_zoo/iml_vit.md'
+                '/zh/imdl_data_model_hub/models/benco.md',
             ],
         },
         {
-            text: '打包工具',
+            text: '快速上手',
             children: [
-                '/zh/reference/bundler/vite.md',
-                '/zh/reference/bundler/webpack.md',
-            ],
-        },
-        {
-            text: '生态系统',
-            children: [
-                {
-                    text: '默认主题',
-                    link: 'https://ecosystem.vuejs.press/zh/themes/default/',
-                },
-                {
-                    text: '插件',
-                    link: 'https://ecosystem.vuejs.press/zh/plugins/',
-                },
+                '/zh/guide/quickstart/install.md',
+                '/zh/guide/quickstart/0_dataprepare.md',
+                '/zh/guide/quickstart/1_model_zoo.md',
+                '/zh/guide/quickstart/2_load_ckpt.md',
             ],
         },
     ],
